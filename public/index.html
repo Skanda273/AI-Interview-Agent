@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Technical Interview Agent | Enterprise AI Cohort</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="logo-group">
+      <div class="logo-icon">
+        <i class="fa-solid fa-brain-circuit"></i>
+      </div>
+      <div>
+        <h1>AI Technical Interview Agent</h1>
+        <p class="subtitle">31-Day Enterprise AI Engineering Cohort Evaluator</p>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <div class="status-badge live-status">
+        <span class="pulse-dot"></span> API Active (POST /api/interview)
+      </div>
+      <div class="session-info">
+        <span class="label">Session ID:</span>
+        <code id="currentSessionId">init-001</code>
+        <button class="btn-icon" id="btnNewSession" title="Generate New Session ID">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="main-layout">
+
+    <!-- LEFT SIDEBAR: Candidate Profile & Signals -->
+    <aside class="sidebar-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-user-gear"></i> Candidate Profile</h2>
+      </div>
+
+      <!-- Candidate Selector -->
+      <div class="selector-box">
+        <label for="candidateSelect"><i class="fa-solid fa-users"></i> Select Cohort Learner:</label>
+        <select id="candidateSelect" class="form-select">
+          <option value="">Loading Candidates...</option>
+        </select>
+      </div>
+
+      <!-- Candidate Details Card -->
+      <div class="candidate-card" id="candidateCard">
+        <div class="candidate-header">
+          <div class="avatar-icon" id="candAvatar">SJ</div>
+          <div>
+            <h3 id="candName">Sarah Johnson</h3>
+            <p id="candRole">Senior Data Engineer</p>
+          </div>
+        </div>
+
+        <div class="candidate-meta">
+          <div class="meta-item">
+            <span class="label">Experience:</span>
+            <span class="value" id="candExp">9 Years</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Education:</span>
+            <span class="value" id="candEdu">MS CS</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Status:</span>
+            <span class="badge-status" id="candStatus">COMPLETED</span>
+          </div>
+        </div>
+
+        <!-- Cohort Signal Gauges -->
+        <div class="signals-group">
+          <h4><i class="fa-solid fa-chart-line"></i> Cohort Signals</h4>
+          <div class="signal-grid">
+            <div class="signal-box">
+              <span class="signal-val" id="sigCommits">28</span>
+              <span class="signal-lbl">Commit Days</span>
+            </div>
+            <div class="signal-box">
+              <span class="signal-val" id="sigMissions">30</span>
+              <span class="signal-lbl">Completed</span>
+            </div>
+            <div class="signal-box">
+              <span class="signal-val" id="sigFirstTry">20</span>
+              <span class="signal-lbl">1st Try Pass</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Highlights -->
+        <div class="mission-tags-group">
+          <div class="tag-row">
+            <span class="tag-title text-success"><i class="fa-solid fa-check-double"></i> Mastered Days:</span>
+            <div class="tags-container" id="masteredTags"></div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-title text-warning"><i class="fa-solid fa-triangle-exclamation"></i> Struggle Days:</span>
+            <div class="tags-container" id="struggleTags"></div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-title text-muted"><i class="fa-solid fa-forward"></i> Skipped Days:</span>
+            <div class="tags-container" id="skippedTags"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interview Requirements Progress -->
+      <div class="progress-panel">
+        <h4><i class="fa-solid fa-list-check"></i> Interview Requirements</h4>
+        <div class="req-item" id="reqTurns">
+          <i class="fa-regular fa-circle-check"></i>
+          <span>Min 8 Questions: <strong id="valTurns">0 / 8</strong></span>
+        </div>
+        <div class="req-item" id="reqDays">
+          <i class="fa-regular fa-circle-check"></i>
+          <span>Min 4 Curriculum Days: <strong id="valDays">0 / 4</strong></span>
+        </div>
+        <div class="days-badges" id="coveredDaysBadges"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: Interview Chat -->
+    <main class="chat-panel">
+      <div class="chat-header">
+        <div class="header-left">
+          <span class="phase-indicator" id="phaseIndicator">Phase: WELCOME & CAPSTONE</span>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-secondary btn-sm" id="btnSimulateResponse">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Response
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btnRunFullTest">
+            <i class="fa-solid fa-play"></i> Auto-Run Full Interview
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Transcript -->
+      <div class="messages-container" id="messagesContainer">
+        <!-- Initializing Welcome Banner -->
+        <div class="system-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          Click <strong>"Start Interview"</strong> below to send initial <code>POST /api/interview</code> request with selected candidate.
+        </div>
+      </div>
+
+      <!-- Input Bar -->
+      <div class="input-container">
+        <button class="btn btn-primary" id="btnStartInterview">
+          <i class="fa-solid fa-play"></i> Start Interview
+        </button>
+
+        <form id="chatForm" class="chat-form hidden">
+          <textarea id="candidateInput" class="chat-textarea" placeholder="Type candidate technical response here... (or click Auto-Generate above)" rows="2"></textarea>
+          <button type="submit" class="btn btn-primary" id="btnSubmitMsg">
+            <span>Send</span> <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Live Payload & Feedback Scorecard -->
+    <aside class="sidebar-panel right-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-code"></i> Live API Payload Inspector</h2>
+      </div>
+
+      <div class="api-inspector">
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-tab="res">Response JSON</button>
+          <button class="tab-btn" data-tab="req">Request JSON</button>
+        </div>
+        <div class="json-display">
+          <pre><code id="jsonCode">// Awaiting API interaction...</code></pre>
+        </div>
+      </div>
+
+      <!-- Final Feedback Scorecard Box (Hidden until done) -->
+      <div class="scorecard-box hidden" id="scorecardBox">
+        <div class="scorecard-header">
+          <i class="fa-solid fa-award"></i>
+          <h3>Interview Feedback Scorecard</h3>
+        </div>
+        <div class="scorecard-body">
+          <p class="score-summary" id="scoreSummary"></p>
+
+          <div class="score-section">
+            <h4 class="text-success"><i class="fa-solid fa-circle-check"></i> Key Strengths</h4>
+            <ul id="scoreStrengths"></ul>
+          </div>
+
+          <div class="score-section">
+            <h4 class="text-warning"><i class="fa-solid fa-triangle-exclamation"></i> Growth Areas</h4>
+            <ul id="scoreGaps"></ul>
+          </div>
+
+          <div class="score-section">
+            <h4 class="text-info"><i class="fa-solid fa-lightbulb"></i> Recommended Next Steps</h4>
+            <ul id="scoreNext"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

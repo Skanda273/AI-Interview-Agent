@@ -1,0 +1,19 @@
+{
+  "name": "ai-interview-agent",
+  "version": "1.0.0",
+  "description": "AI Technical Interview Agent for 31-Day Enterprise AI Engineering Cohort",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_api.js"
+  },
+  "keywords": [
+    "ai-agent",
+    "interview-agent",
+    "rag",
+    "mcp",
+    "cohort-evaluation"
+  ],
+  "author": "Hackathon Team",
+  "license": "MIT"
+}
